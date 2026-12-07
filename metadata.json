@@ -1,0 +1,6 @@
+{
+  "name": "SITS AI Assistant",
+  "description": "Student companion UI for the DSSC Society of Information Technology Students (SITS) featuring Solair.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
