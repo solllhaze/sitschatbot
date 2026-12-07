@@ -1,10 +1,4 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import {
-  useActiveConversation,
-  useConversations,
-  useUser,
-} from '@botpress/webchat';
-import { mapBotpressMessage } from '../services/botpressMapper';
 import { createChatbotEngine } from '../services/chatbotService';
 import type { ChatMessageItem, StudentProfile } from '../types/chatbot';
 
@@ -48,112 +42,7 @@ function createInitialWelcomeMessage(): ChatMessageItem {
 }
 
 /**
- * Live Botpress Webchat hook backed by `<WebchatProvider>`.
- */
-export function useBotpressChatbot(studentProfile?: StudentProfile) {
-  const {
-    messages: rawMessages,
-    sendMessage: bpSendMessage,
-    isTyping,
-    isAwaitingResponse,
-    error: bpError,
-  } = useActiveConversation();
-  const { openConversation } = useConversations();
-  const { userCredentials } = useUser();
-
-  const [isSending, setIsSending] = useState(false);
-  const [showWelcome, setShowWelcome] = useState(true);
-  const [lastFailedPrompt, setLastFailedPrompt] = useState<string | null>(null);
-  const [localErrorMessages, setLocalErrorMessages] = useState<ChatMessageItem[]>([]);
-
-  const mappedMessages = useMemo(() => {
-    const converted = rawMessages
-      .map((msg) => mapBotpressMessage(msg, userCredentials?.userId))
-      .filter((msg): msg is ChatMessageItem => msg !== null);
-
-    if (converted.length === 0 && showWelcome) {
-      return [createInitialWelcomeMessage(), ...localErrorMessages];
-    }
-
-    return [...converted, ...localErrorMessages];
-  }, [rawMessages, userCredentials?.userId, showWelcome, localErrorMessages]);
-
-  const isLoading = isSending || isTyping || isAwaitingResponse;
-
-  const sendMessage = useCallback(
-    async (rawText: string) => {
-      const text = rawText.trim();
-      if (!text || isLoading) return;
-
-      setLastFailedPrompt(null);
-      setLocalErrorMessages([]);
-      setIsSending(true);
-
-      try {
-        const metadata = studentProfile
-          ? {
-              campus: studentProfile.campus,
-              program: studentProfile.program,
-              yearLevel: studentProfile.yearLevel,
-              membershipStatus: studentProfile.membershipStatus,
-            }
-          : undefined;
-
-        await bpSendMessage({ type: 'text', text }, metadata);
-      } catch {
-        setLastFailedPrompt(text);
-        setLocalErrorMessages([
-          {
-            id: `error-${Date.now()}`,
-            role: 'assistant',
-            content:
-              'Sorry, something went wrong sending your message to Botpress. Please try again.',
-            timestamp: formatTime(),
-            isError: true,
-          },
-        ]);
-      } finally {
-        setIsSending(false);
-      }
-    },
-    [bpSendMessage, isLoading, studentProfile]
-  );
-
-  const retryLastFailed = useCallback(async () => {
-    if (!lastFailedPrompt || isLoading) return;
-    const promptToRetry = lastFailedPrompt;
-    setLocalErrorMessages([]);
-    setLastFailedPrompt(null);
-    await sendMessage(promptToRetry);
-  }, [lastFailedPrompt, isLoading, sendMessage]);
-
-  const clearConversation = useCallback(async () => {
-    setLastFailedPrompt(null);
-    setLocalErrorMessages([]);
-    setShowWelcome(true);
-    openConversation();
-  }, [openConversation]);
-
-  const startEmptyConversation = useCallback(async () => {
-    setLastFailedPrompt(null);
-    setLocalErrorMessages([]);
-    setShowWelcome(false);
-    openConversation();
-  }, [openConversation]);
-
-  return {
-    messages: mappedMessages,
-    isLoading,
-    error: bpError?.message ?? null,
-    sendMessage,
-    retryLastFailed,
-    clearConversation,
-    startEmptyConversation,
-  };
-}
-
-/**
- * Local UI preview fallback used when `VITE_BOTPRESS_CLIENT_ID` is not configured.
+ * Local UI preview fallback used when `VITE_BOTPRESS_BOT_ID` is not configured.
  */
 export function useChatbot(studentProfile?: StudentProfile) {
   const engine = useMemo(() => createChatbotEngine(), []);

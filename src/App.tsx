@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { WebchatProvider } from '@botpress/webchat';
 import { AnimatePresence, motion } from 'motion/react';
 import { BottomNavigation } from './components/BottomNavigation';
 import { ChatInterface } from './components/ChatInterface';
@@ -10,10 +9,7 @@ import { Sidebar } from './components/Sidebar';
 import {
   BOTPRESS_BASE_URL,
   BOTPRESS_BOT_ID,
-  BOTPRESS_CLIENT_ID,
-  isBotpressConfigured,
   isBotpressVibeConfigured,
-  useBotpressChatbot,
   useChatbot,
 } from './hooks/useChatbot';
 import type { NavTab, StudentProfile } from './types/chatbot';
@@ -178,24 +174,6 @@ function AppContent({
   );
 }
 
-function BotpressApp({
-  studentProfile,
-  onUpdateProfile,
-}: {
-  studentProfile: StudentProfile;
-  onUpdateProfile: (profile: StudentProfile) => void;
-}) {
-  const chatbot = useBotpressChatbot(studentProfile);
-  return (
-    <AppContent
-      studentProfile={studentProfile}
-      onUpdateProfile={onUpdateProfile}
-      chatbot={chatbot}
-      botpressReady
-    />
-  );
-}
-
 function PreviewApp({
   studentProfile,
   onUpdateProfile,
@@ -230,17 +208,6 @@ export default function App() {
           baseUrl: BOTPRESS_BASE_URL,
         }}
       />
-    );
-  }
-
-  if (isBotpressConfigured) {
-    return (
-      <WebchatProvider clientId={BOTPRESS_CLIENT_ID}>
-        <BotpressApp
-          studentProfile={studentProfile}
-          onUpdateProfile={setStudentProfile}
-        />
-      </WebchatProvider>
     );
   }
 
