@@ -3,7 +3,8 @@ import { createChatbotEngine } from '../services/chatbotService';
 import type { ChatMessageItem, StudentProfile } from '../types/chatbot';
 
 export const BOTPRESS_BOT_ID =
-  import.meta.env.VITE_BOTPRESS_BOT_ID?.trim() ?? '';
+  import.meta.env.VITE_BOTPRESS_BOT_ID?.trim() ||
+  '697f93b6-3046-4f36-8b08-97e2e2584f08';
 
 export const BOTPRESS_BASE_URL =
   import.meta.env.VITE_BOTPRESS_BASE_URL?.trim() ||
